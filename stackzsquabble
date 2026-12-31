@@ -1679,8 +1679,8 @@ end
 
 makeFeature("Heal Boost",       Enum.KeyCode.Unknown, {onActivate=healActivate,          onDeactivate=healDeactivate})
 fGod          = makeFeature("God Mode",         Enum.KeyCode.Unknown,     {onActivate=godActivate,           onDeactivate=godDeactivate})
-makeFeature("Auto Block",       Enum.KeyCode.Unknown,     {onActivate=blockActivate,         onDeactivate=blockDeactivate})
-makeFeature("Invisible Autoblock",Enum.KeyCode.Unknown, {onActivate=invisibleBlockActivate,onDeactivate=invisibleBlockDeactivate})
+makeFeature("Auto Block (Visible)",Enum.KeyCode.Unknown,{onActivate=blockActivate,onDeactivate=blockDeactivate})
+makeFeature("Auto Block",Enum.KeyCode.Unknown,{onActivate=invisibleBlockActivate,onDeactivate=invisibleBlockDeactivate})
 local fHitbx  = makeFeature("Hitbox+",          Enum.KeyCode.Unknown,     {onActivate=hitboxActivate,        onDeactivate=hitboxDeactivate, onRender=hitboxRender})
 makeFeature("Value Edit",       Enum.KeyCode.Unknown,     {onRender=valueRender})
 makeFeature("Brass Knuckles",   Enum.KeyCode.Unknown,     {onActivate=brassActivate,         onDeactivate=brassDeactivate})
@@ -1694,7 +1694,7 @@ makeFeature("Combo Spam",       Enum.KeyCode.P,           {onActivate=comboActiv
 makeFeature("Force Headlock",   Enum.KeyCode.Unknown,     {onActivate=headlockActivate,      onDeactivate=headlockDeactivate})
 makeFeature("Auto Push",       Enum.KeyCode.Unknown,     {onActivate=pushActivate,          onDeactivate=pushDeactivate})
 makeFeature("Auto Stomp",       Enum.KeyCode.Unknown,     {onActivate=stompActivate,         onDeactivate=stompDeactivate})
-makeFeature("Auto-Stomp (Visible)",Enum.KeyCode.Unknown,{onActivate=visibleStompActivate,onDeactivate=visibleStompDeactivate})
+makeFeature("Auto Stomp (Visible)",Enum.KeyCode.Unknown,{onActivate=visibleStompActivate,onDeactivate=visibleStompDeactivate})
 makeFeature("Anti Ragdoll", Enum.KeyCode.Unknown, {onActivate=antiRagActivate, onDeactivate=antiRagDeactivate})
 makeFeature("Noclip",       Enum.KeyCode.Unknown, {onActivate=noclipActivate,   onDeactivate=noclipDeactivate})
 makeFeature("Safe Zone TP", Enum.KeyCode.Unknown, {onActivate=safeActivate,     onDeactivate=safeDeactivate})
@@ -2091,8 +2091,8 @@ end
 local TAB_NAMES={"Combat","Defense","Misc","Tools","Players"}
 local TAB_W=1/#TAB_NAMES
 local TAB_ITEMS={
-    Combat={"Combo Spam","Force Headlock","Auto Push","Auto Stomp","Auto-Stomp (Visible)","Hitbox+","Brass Knuckles","Auto Metal Cup"},
-    Defense={"God Mode","Heal Boost","Auto Block","Invisible Autoblock","Anti Ragdoll","Anti Drag","Anti Rolls","Anti Drop (buggy)","Anti Headlock","Safe Zone TP","PVP Off","PVP On"},
+    Combat={"Combo Spam","Force Headlock","Auto Push","Auto Stomp","Auto Stomp (Visible)","Hitbox+","Brass Knuckles","Auto Metal Cup"},
+    Defense={"God Mode","Heal Boost","Auto Block (Visible)","Auto Block","Anti Ragdoll","Anti Drag","Anti Rolls","Anti Drop (buggy)","Anti Headlock","Safe Zone TP","PVP Off","PVP On"},
     Misc={"Noclip","Value Edit","Name ESP","Health ESP","ESP Stats","Low HP Alert","Teleport Tool"},
 }
 
@@ -2835,6 +2835,14 @@ local function buildUI(mobile)
     end)
     addAction(tools,"Safe spot: go now",KT(36,122,186),function()
         if not KD.safeGo() then setStatus("no safe spot set",C_OFF) end
+    end)
+    addAction(tools,"Join Discord: copy invite",KT(38,124,190),function(btn)
+        local copied=false
+        if setclipboard then copied=pcall(setclipboard,"https://discord.gg/Yt545aGzCZ") end
+        btn.Text=copied and "Invite copied!" or "Copy unavailable"
+        task.delay(2,function()
+            if btn.Parent then btn.Text="Join Discord: copy invite" end
+        end)
     end)
     addAction(tools,"Dump HP sources (console)",KT(38,124,190),function()
         local n=hpDump()
