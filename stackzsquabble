@@ -583,6 +583,40 @@ local function pvpOnActivate()
 end
 local function pvpOnDeactivate() if pvpOnThread then task.cancel(pvpOnThread); pvpOnThread=nil end end
 
+local escapeThread=nil
+local escapeActive=false
+local function escapeActivate()
+    if escapeActive then return end
+    escapeActive=true
+    escapeThread=task.spawn(function()
+        while escapeActive do
+            local char=player.Character
+            local data=char and char:FindFirstChild("Player")
+            local damages=data and data:FindFirstChild("Damages")
+            local values=damages and damages:FindFirstChild("values")
+            local tool=values and values:FindFirstChild("DamageTool")
+            local able=tool and tool:FindFirstChild("AbleToEscape")
+            local escaped=tool and tool:FindFirstChild("Escaped")
+
+            if able and escaped and able:IsA("BoolValue") and escaped:IsA("BoolValue") then
+                if able.Value and not escaped.Value and ValueChange then
+                    pcall(function()
+                        ValueChange:FireServer(escaped,true)
+                    end)
+                end
+            end
+            task.wait(0.1)
+        end
+    end)
+end
+local function escapeDeactivate()
+    escapeActive=false
+    if escapeThread then
+        task.cancel(escapeThread)
+        escapeThread=nil
+    end
+end
+
 local blockAnimTrack=nil
 local function getBlockTrack()
     if blockAnimTrack then local ok=pcall(function() return blockAnimTrack.IsPlaying end); if not ok then blockAnimTrack=nil end end
@@ -1684,12 +1718,13 @@ makeFeature("Auto Block",Enum.KeyCode.Unknown,{onActivate=invisibleBlockActivate
 local fHitbx  = makeFeature("Hitbox+",          Enum.KeyCode.Unknown,     {onActivate=hitboxActivate,        onDeactivate=hitboxDeactivate, onRender=hitboxRender})
 makeFeature("Value Edit",       Enum.KeyCode.Unknown,     {onRender=valueRender})
 makeFeature("Brass Knuckles",   Enum.KeyCode.Unknown,     {onActivate=brassActivate,         onDeactivate=brassDeactivate})
-local fLoose  = makeFeature("Anti Rolls", Enum.KeyCode.Unknown,     {onActivate=toggleLooseFight,      onDeactivate=toggleLooseFight})
+local fLoose  = makeFeature("Anti Rows", Enum.KeyCode.Unknown,     {onActivate=toggleLooseFight,      onDeactivate=toggleLooseFight})
 local fBeatDn = makeFeature("Anti Drop (buggy)",   Enum.KeyCode.Unknown,     {onActivate=toggleBeatDown,        onDeactivate=toggleBeatDown})
 local fDuo    = makeFeature("Anti Headlock", Enum.KeyCode.Unknown,     {onActivate=toggleDuo,             onDeactivate=toggleDuo})
 makeFeature("Anti Drag",        Enum.KeyCode.Unknown,     {onActivate=antiDragActivate,      onDeactivate=antiDragDeactivate})
 makeFeature("PVP Off",          Enum.KeyCode.Unknown,     {onActivate=pvpActivate,           onDeactivate=pvpDeactivate})
 makeFeature("PVP On",           Enum.KeyCode.Unknown,     {onActivate=pvpOnActivate,         onDeactivate=pvpOnDeactivate})
+makeFeature("Auto Escape",      Enum.KeyCode.Unknown,     {onActivate=escapeActivate,         onDeactivate=escapeDeactivate})
 makeFeature("Combo Spam",       Enum.KeyCode.P,           {onActivate=comboActivate,         onDeactivate=comboDeactivate})
 makeFeature("Force Headlock",   Enum.KeyCode.Unknown,     {onActivate=headlockActivate,      onDeactivate=headlockDeactivate})
 makeFeature("Auto Push",       Enum.KeyCode.Unknown,     {onActivate=pushActivate,          onDeactivate=pushDeactivate})
@@ -2092,7 +2127,7 @@ local TAB_NAMES={"Combat","Defense","Misc","Tools","Players"}
 local TAB_W=1/#TAB_NAMES
 local TAB_ITEMS={
     Combat={"Combo Spam","Force Headlock","Auto Push","Auto Stomp","Auto Stomp (Visible)","Hitbox+","Brass Knuckles","Auto Metal Cup"},
-    Defense={"God Mode","Heal Boost","Auto Block (Visible)","Auto Block","Anti Ragdoll","Anti Drag","Anti Rolls","Anti Drop (buggy)","Anti Headlock","Safe Zone TP","PVP Off","PVP On"},
+    Defense={"God Mode","Heal Boost","Auto Block (Visible)","Auto Block","Anti Ragdoll","Anti Drag","Anti Rows","Anti Drop (buggy)","Anti Headlock","Safe Zone TP","PVP Off","PVP On","Auto Escape"},
     Misc={"Noclip","Value Edit","Name ESP","Health ESP","ESP Stats","Low HP Alert","Teleport Tool"},
 }
 
